@@ -18,12 +18,15 @@ Adapted here:
 - `skills/principle-build-the-lever/` — vendored substantially unmodified
 - `skills/principle-sequence-verifiable-units/` — vendored substantially unmodified
 - `skills/principle-boundary-discipline/` — vendored substantially unmodified
+- `skills/unslop/` — vendored substantially unmodified
 
 ## mattpocock/skills — Copyright (c) 2026 Matt Pocock
 
 <https://github.com/mattpocock/skills>
 
-Adapted here: (appended per task as skills land)
+Adapted here:
+- `skills/writing-for-agents/` — vendored substantially unmodified
+- `skills/grill/` — vendored from `productivity/grilling`; frontmatter `name:` changed to `grill` to match the directory, body untouched
 
 ---
 

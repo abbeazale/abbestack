@@ -11,3 +11,6 @@
 - principle-build-the-lever
 - principle-sequence-verifiable-units
 - principle-boundary-discipline
+- unslop
+- writing-for-agents
+- grill
