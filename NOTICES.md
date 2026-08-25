@@ -6,7 +6,18 @@ abbestack vendors and adapts work from two MIT-licensed projects.
 
 <https://github.com/cursor/plugins/tree/main/pstack>
 
-Adapted here: (appended per task as skills land)
+Adapted here:
+- `skills/principles/` — routing index, written for this repo
+- `skills/principle-fix-root-causes/` — vendored substantially unmodified
+- `skills/principle-prove-it-works/` — vendored substantially unmodified
+- `skills/principle-laziness-protocol/` — vendored substantially unmodified
+- `skills/principle-type-system-discipline/` — vendored substantially unmodified
+- `skills/principle-guard-the-context-window/` — vendored substantially unmodified
+- `skills/principle-model-the-domain/` — vendored substantially unmodified
+- `skills/principle-minimize-reader-load/` — vendored substantially unmodified
+- `skills/principle-build-the-lever/` — vendored substantially unmodified
+- `skills/principle-sequence-verifiable-units/` — vendored substantially unmodified
+- `skills/principle-boundary-discipline/` — vendored substantially unmodified
 
 ## mattpocock/skills — Copyright (c) 2026 Matt Pocock
 
