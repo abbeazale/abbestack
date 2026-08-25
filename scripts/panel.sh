@@ -37,12 +37,15 @@ family_command() {
 
 emit() {
   # emit <family> <command> <status> <cross_model> <body>
+  local delim
+  delim=$(printf '%04x%04x%04x%04x' "$RANDOM" "$RANDOM" "$RANDOM" "$RANDOM")
   printf '=== abbestack panel ===\nfamily: %s\ncommand: %s\nstatus: %s\ncross_model: %s\n' \
     "$1" "$2" "$3" "$4"
-  if [ "$4" = "no" ]; then
+  if [ "$4" != "yes" ]; then
     printf 'note: NOT a cross-model review. Do not present it as one.\n'
   fi
-  printf -- '---\n%s\n' "$5"
+  printf 'body_delimiter: %s\n' "$delim"
+  printf -- '--- %s ---\n%s\n' "$delim" "$5"
 }
 
 dispatch() {
@@ -59,6 +62,15 @@ dispatch() {
     return 1
   fi
 
+  # Guard before expanding $(cat ...): a missing/unreadable prompt must not
+  # dispatch an empty prompt and then claim a successful cross-model review.
+  # -f is required because -r is true for a readable directory, and cat of a
+  # directory still fails with the same counterfeit-success path.
+  [ -f "$prompt_file" ] && [ -r "$prompt_file" ] || {
+    emit "$family" "$cmd" "error" "no" "Prompt file not readable: $prompt_file"
+    return 1
+  }
+
   # < /dev/null so a CLI that reads piped stdin cannot block.
   out=$($cmd "$(cat "$prompt_file")" < /dev/null 2>&1)
   code=$?
@@ -67,6 +79,10 @@ dispatch() {
   status=$(classify_output "$code" "$out")
 
   if [ "$status" = "ok" ]; then
+    if [ -z "$out" ]; then
+      emit "$family" "$cmd" "error" "no" "CLI produced no output."
+      return 1
+    fi
     emit "$family" "$cmd" "ok" "yes" "$out"
     return 0
   fi
