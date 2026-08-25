@@ -1,0 +1,4 @@
+.superpowers/
+decisions.tsv
+.audit/
+*.log
