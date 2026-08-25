@@ -19,6 +19,9 @@ Adapted here:
 - `skills/principle-sequence-verifiable-units/` — vendored substantially unmodified
 - `skills/principle-boundary-discipline/` — vendored substantially unmodified
 - `skills/unslop/` — vendored substantially unmodified
+- `skills/how/` — SKILL.md adapted: critic step re-pointed at `scripts/panel.sh`; explorer/synthesis steps and `references/` vendored substantially unmodified
+- `skills/why/` — SKILL.md adapted: evidence sources cut to git history, Notion MCP, and GitHub issues; citation discipline retained verbatim; unused source playbooks removed
+- `skills/teach/` — adapted from pstack's `teach`, grafted with comprehension-checking from mattpocock/skills `productivity/teach`
 
 ## mattpocock/skills — Copyright (c) 2026 Matt Pocock
 
@@ -27,6 +30,7 @@ Adapted here:
 Adapted here:
 - `skills/writing-for-agents/` — vendored substantially unmodified
 - `skills/grill/` — vendored from `productivity/grilling`; frontmatter `name:` changed to `grill` to match the directory, body untouched
+- `skills/teach/` — checking-for-understanding portion adapted into abbestack's `teach` skill (the exercise-scaffold workspace was not vendored)
 
 ---
 

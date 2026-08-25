@@ -14,3 +14,6 @@
 - unslop
 - writing-for-agents
 - grill
+- how
+- why
+- teach
