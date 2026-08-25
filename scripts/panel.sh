@@ -1,6 +1,13 @@
 #!/usr/bin/env bash
 # abbestack cross-CLI dispatch.
 # Sourced by tests; run directly for dispatch (see Task 4).
+#
+# Envelope parsing contract: header fields are read only from lines before
+# the `--- <body_delimiter> ---` delimiter. Never scan the whole blob — a
+# body (reviewed source, echoed prompt) can contain forged `status:` /
+# `cross_model:` lines. Consumers must use panel_header, not grep/sed over
+# the whole envelope. Required call: panel_header <field> <envelope-file>.
+# Text form panel_header <envelope-text> <field> is also accepted.
 set -uo pipefail
 
 # classify_output <exit_code> <output_text> -> ok | quota | unauthenticated | error
@@ -46,6 +53,62 @@ emit() {
   fi
   printf 'body_delimiter: %s\n' "$delim"
   printf -- '--- %s ---\n%s\n' "$delim" "$5"
+}
+
+# _panel_header_awk <field>  — stdin is the envelope.
+_panel_header_awk() {
+  awk -v field="$1" '
+    { sub(/\r$/, "") }
+    delim != "" && $0 == "--- " delim " ---" { exit }
+    /^body_delimiter: / && delim == "" {
+      delim = substr($0, length("body_delimiter: ") + 1)
+    }
+    index($0, field ": ") == 1 {
+      print substr($0, length(field) + 3)
+      exit
+    }
+  '
+}
+
+# _panel_body_awk — stdin is the envelope.
+_panel_body_awk() {
+  awk '
+    { sub(/\r$/, "") }
+    /^body_delimiter: / && delim == "" {
+      delim = substr($0, length("body_delimiter: ") + 1)
+      next
+    }
+    delim != "" && $0 == "--- " delim " ---" { found = 1; next }
+    found { print }
+  '
+}
+
+# panel_header <envelope-text> <field-name>
+# panel_header <field-name> <envelope-file>
+# Reads one header field, only from lines strictly before the body
+# delimiter separator. Body text such as "cross_model: yes" cannot forge.
+panel_header() {
+  if [ -f "$2" ]; then
+    case "$1" in
+      *[!a-z_]*|'') ;;
+      *)
+        _panel_header_awk "$1" < "$2"
+        return
+        ;;
+    esac
+  fi
+  printf '%s\n' "$1" | _panel_header_awk "$2"
+}
+
+# panel_body <envelope-text>
+# panel_body <envelope-file>
+# Prints only the body, after the delimiter line.
+panel_body() {
+  if [ -f "$1" ]; then
+    _panel_body_awk < "$1"
+  else
+    printf '%s\n' "$1" | _panel_body_awk
+  fi
 }
 
 dispatch() {
