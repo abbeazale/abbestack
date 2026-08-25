@@ -21,5 +21,7 @@ check "claude not logged in" "unauthenticated" \
 check "generic failure" "error" "$(classify_output 1 'segmentation fault')"
 check "rate limit phrasing" "quota" "$(classify_output 1 'Error 429: too many requests')"
 check "auth phrasing" "unauthenticated" "$(classify_output 1 'invalid API key provided')"
+check "bare 429 in body is not quota" "ok" "$(classify_output 0 'reviewed 429 lines, no issues')"
+check "quota in prose is not quota" "ok" "$(classify_output 0 'the quota system looks well designed')"
 
 finish
