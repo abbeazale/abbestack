@@ -2,7 +2,7 @@
 
 abbestack is a personal engineering-skills plugin covering cross-model review, an understanding layer, and evidence-based decision logging.
 
-Skills are plain markdown; the scripts are Bash (Git Bash on Windows) plus PowerShell 7 ports. No Node, no Python, no test framework. Superpowers is disabled in Claude Code as of 2026-08-26; Codex still has it enabled. Phase 2 is closing that split.
+Skills are plain markdown; the scripts are Bash (Git Bash on Windows) plus PowerShell 7 ports. No Node, no Python, no test framework. Superpowers is disabled in both Claude Code and Codex. This repo is the shared workflow layer.
 
 ## Skills
 
@@ -12,16 +12,16 @@ A routing index (`principles`) over ten curated principle leaves:
 
 | Skill | Apply when |
 |---|---|
-| `principle-fix-root-causes` | Debugging — trace symptoms to root causes |
-| `principle-prove-it-works` | Before declaring done — verify against the real artifact |
-| `principle-laziness-protocol` | Refactoring — bias toward deletion and smallest change |
-| `principle-type-system-discipline` | Types/signatures — make illegal states unrepresentable |
-| `principle-guard-the-context-window` | Context filling up — route bulk to subagents |
-| `principle-model-the-domain` | Stateful/branched logic — encode domain in structure |
-| `principle-minimize-reader-load` | Hard-to-trace code — collapse wrappers, shrink scope |
-| `principle-build-the-lever` | Non-trivial work — build the tool that does or proves it |
-| `principle-sequence-verifiable-units` | Multi-step work — units that each end verifiable |
-| `principle-boundary-discipline` | Validation/adapters — guards at system boundaries |
+| `principle-fix-root-causes` | Debugging. Trace symptoms to root causes |
+| `principle-prove-it-works` | Before declaring done. Verify against the real artifact |
+| `principle-laziness-protocol` | Refactoring. Bias toward deletion and smallest change |
+| `principle-type-system-discipline` | Types/signatures. Make illegal states unrepresentable |
+| `principle-guard-the-context-window` | Context filling up. Route bulk to subagents |
+| `principle-model-the-domain` | Stateful/branched logic. Encode domain in structure |
+| `principle-minimize-reader-load` | Hard-to-trace code. Collapse wrappers, shrink scope |
+| `principle-build-the-lever` | Non-trivial work. Build the tool that does or proves it |
+| `principle-sequence-verifiable-units` | Multi-step work. Units that each end verifiable |
+| `principle-boundary-discipline` | Validation/adapters. Guards at system boundaries |
 
 ### Understanding
 
@@ -36,7 +36,7 @@ A routing index (`principles`) over ten curated principle leaves:
 | Skill | Purpose |
 |---|---|
 | `interrogate` | Multi-family adversarial code review with a synthesized verdict |
-| `blast-radius` | Five-level evidence ladder for judging change risk |
+| `blast-radius` | Five-level evidence ladder for judging change risk. Auto-invocable |
 | `arena` | N parallel candidates at one task; pick a base, graft the rest |
 
 ### Writing and process
@@ -45,8 +45,35 @@ A routing index (`principles`) over ten curated principle leaves:
 |---|---|
 | `unslop` | Cut AI tells from writing |
 | `writing-for-agents` | Reference for writing skills and agent-facing docs |
-| `grill` | Relentless interview to stress-test a plan or decision |
+| `grill-with-docs` | Relentless interview that writes glossary terms and ADRs as they resolve |
+| `grilling` | Interview primitive. Loaded by `grill-with-docs` |
+| `domain-modeling` | Glossary and ADR discipline. Loaded by `grill-with-docs` |
 | `show-me-your-work` | TSV decision trail: what, why, evidence, result |
+| `figure-it-out` | Auditable playbook when no narrower one fits, including debugging |
+| `coding-standard` | TypeScript, JavaScript, React, and Node conventions |
+| `session-handoff` | Close out `decisions.tsv` at end of session |
+| `update-docs` | Align README and `docs/` after a milestone |
+
+## What this replaces, and what it does not
+
+Superpowers is off. Mapping against its 14 workflows:
+
+| Superpowers skill | abbestack |
+|---|---|
+| `requesting-code-review` | `interrogate` + `blast-radius` |
+| `dispatching-parallel-agents` | `arena` |
+| `verification-before-completion` | `principle-prove-it-works` |
+| `writing-skills` | `writing-for-agents` |
+| `brainstorming` | `grill-with-docs` |
+| `systematic-debugging` | `figure-it-out` + `principle-fix-root-causes` |
+| `test-driven-development` | accepted gap |
+| `writing-plans` | accepted gap. `grill-with-docs` is the interview |
+| `executing-plans` | accepted gap. Follow a written plan as markdown |
+| `receiving-code-review` | accepted gap |
+| `subagent-driven-development` | accepted gap. `arena` is N agents at one task, not N tasks |
+| `using-git-worktrees` | accepted gap. Claude Code has EnterWorktree |
+| `finishing-a-development-branch` | accepted gap. `blast-radius` has "Before you merge" |
+| `using-superpowers` | no router, no SessionStart hook |
 
 ## Cross-model panel
 
@@ -73,10 +100,10 @@ Two harnesses, two junctions. Junction, not symlink: `mklink /J` needs neither a
 cmd /c mklink /J "%USERPROFILE%\.claude\skills\abbestack" "<repo>"
 ```
 
-**Codex / OpenCode.** Junction `skills/` into the workspace portable-skills dir:
+**Codex / OpenCode.** Junction `skills/` onto the workspace portable-skills dir itself, so each skill is one level deep (`<workspace>/.agents/skills/figure-it-out/SKILL.md`). The old nested `abbestack/` subdirectory was only there to sit beside Superpowers copies.
 
 ```
-cmd /c mklink /J "<workspace>\.agents\skills\abbestack" "<repo>\skills"
+cmd /c mklink /J "<workspace>\.agents\skills" "<repo>\skills"
 ```
 
 Teammates with Claude Code can also:
@@ -84,6 +111,8 @@ Teammates with Claude Code can also:
 ```
 claude plugin install <git-url-for-this-repo>
 ```
+
+Do not keep a third copy of a workflow beside the junction. Workspace skills that every harness should see (`coding-standard`, `session-handoff`, `update-docs`) live in this repo.
 
 ## Development
 

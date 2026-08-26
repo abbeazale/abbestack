@@ -25,6 +25,7 @@ Adapted here:
 - `skills/interrogate/` — SKILL.md adapted: reviewer spawn re-pointed at `scripts/panel.sh` families with the two-family honesty rule; `references/` vendored substantially unmodified
 - `skills/blast-radius/` — vendored substantially unmodified
 - `skills/arena/` — SKILL.md adapted: runner and cross-judge model slugs re-pointed at panel families; references to non-vendored principle skills removed
+- `skills/figure-it-out/` — SKILL.md adapted: dangling pstack playbooks and non-vendored principle leaves removed or re-pointed at vendored skills (`arena`, `show-me-your-work`, `principle-fix-root-causes`, `principle-prove-it-works`, `principle-laziness-protocol`, `principle-sequence-verifiable-units`); debugging trigger added
 
 ## mattpocock/skills — Copyright (c) 2026 Matt Pocock
 
@@ -32,7 +33,9 @@ Adapted here:
 
 Adapted here:
 - `skills/writing-for-agents/` — vendored substantially unmodified
-- `skills/grill/` — vendored from `productivity/grilling`; frontmatter `name:` changed to `grill` to match the directory, body untouched
+- `skills/grilling/` — vendored from `productivity/grilling`; `disable-model-invocation` set so the interview runs through `grill-with-docs`
+- `skills/domain-modeling/` — vendored substantially unmodified, including `CONTEXT-FORMAT.md` and `ADR-FORMAT.md`
+- `skills/grill-with-docs/` — adapted from the one-line upstream wrapper: body names the two sibling skills so a harness without Claude Code's Skill tool still loads them; auto-invocable to replace `grill`
 - `skills/teach/` — checking-for-understanding portion adapted into abbestack's `teach` skill (the exercise-scaffold workspace was not vendored)
 
 ---

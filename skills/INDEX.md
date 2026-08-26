@@ -13,7 +13,9 @@
 - principle-boundary-discipline
 - unslop
 - writing-for-agents
-- grill
+- grilling
+- domain-modeling
+- grill-with-docs
 - how
 - why
 - teach
@@ -21,3 +23,7 @@
 - blast-radius
 - arena
 - show-me-your-work
+- figure-it-out
+- coding-standard
+- session-handoff
+- update-docs
