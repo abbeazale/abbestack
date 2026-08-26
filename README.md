@@ -2,7 +2,7 @@
 
 abbestack is a personal engineering-skills plugin covering cross-model review, an understanding layer, and evidence-based decision logging.
 
-It runs alongside Superpowers — nothing here uninstalls or replaces it. Skills are plain markdown; the scripts are Bash (Git Bash on Windows) plus PowerShell 7 ports. No Node, no Python, no test framework.
+Skills are plain markdown; the scripts are Bash (Git Bash on Windows) plus PowerShell 7 ports. No Node, no Python, no test framework. Superpowers is disabled in Claude Code as of 2026-08-26; Codex still has it enabled. Phase 2 is closing that split.
 
 ## Skills
 
@@ -65,13 +65,21 @@ claude -p    grok -p    codex exec --skip-git-repo-check
 
 ## Install
 
-This workspace: the skills are junctioned in at `.agents/skills/abbestack` →
+Two harnesses, two junctions. Junction, not symlink: `mklink /J` needs neither admin nor Developer Mode.
+
+**Claude Code.** Junction the repo root (not `skills/`) into the user skills dir. It auto-loads as `abbestack@skills-dir`. Restart the session before new skills appear. `plugin.json` `author` must be an object (`{"name": "..."}`), not a string, or `claude plugin validate` fails.
+
+```
+cmd /c mklink /J "%USERPROFILE%\.claude\skills\abbestack" "<repo>"
+```
+
+**Codex / OpenCode.** Junction `skills/` into the workspace portable-skills dir:
 
 ```
 cmd /c mklink /J "<workspace>\.agents\skills\abbestack" "<repo>\skills"
 ```
 
-Teammates with Claude Code:
+Teammates with Claude Code can also:
 
 ```
 claude plugin install <git-url-for-this-repo>
