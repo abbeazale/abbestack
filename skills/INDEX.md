@@ -11,7 +11,9 @@
 - principle-build-the-lever
 - principle-sequence-verifiable-units
 - principle-boundary-discipline
+- principle-subtract-before-you-add
 - unslop
+- technical-writing
 - writing-for-agents
 - grilling
 - domain-modeling
@@ -21,9 +23,13 @@
 - teach
 - interrogate
 - blast-radius
-- arena
+- spec-review
+- to-spec
+- orchestrate
 - show-me-your-work
 - figure-it-out
-- coding-standard
+- typescript-best-practices
+- codebase-design
+- improve
 - session-handoff
 - update-docs

@@ -31,7 +31,7 @@ Present the framing and tradeoffs before committing to a long run. A multi-hour 
 Decompose into atomic, independently-landable units. Sequence riskiest-unknown-first so option value stays high. Build the verification harness before the features.
 
 - Capture the baseline from the pre-change state so the check reads as "old value vs new value".
-- For one-way-door design decisions, run `arena` with diverse, isolated, opinionated candidates and a read-only judge on a different model family. Skip it for mechanical work whose shape is already concrete. A second arena over a settled design is over-engineering (`principle-laziness-protocol`).
+- For one-way-door design decisions, get an independent read before committing: `interrogate` puts the choice to several model families and synthesizes a verdict. Skip it for mechanical work whose shape is already concrete. A second opinion over a settled design is over-engineering (`principle-laziness-protocol`).
 - Decide what fans out. Parallelize only across genuine seams, and give each worker its own branch. Don't over-fan.
 - Write the designed phase list down. That list is what the human reviews.
 

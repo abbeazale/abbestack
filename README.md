@@ -22,6 +22,7 @@ A routing index (`principles`) over ten curated principle leaves:
 | `principle-build-the-lever` | Non-trivial work. Build the tool that does or proves it |
 | `principle-sequence-verifiable-units` | Multi-step work. Units that each end verifiable |
 | `principle-boundary-discipline` | Validation/adapters. Guards at system boundaries |
+| `principle-subtract-before-you-add` | Additions and refactors. Remove dead weight first, then build |
 
 ### Understanding
 
@@ -37,20 +38,25 @@ A routing index (`principles`) over ten curated principle leaves:
 |---|---|
 | `interrogate` | Multi-family adversarial code review with a synthesized verdict |
 | `blast-radius` | Five-level evidence ladder for judging change risk. Auto-invocable |
-| `arena` | N parallel candidates at one task; pick a base, graft the rest |
+| `spec-review` | Two-axis diff review: repo standards plus fidelity to the originating spec |
+| `to-spec` | Turn a grilled conversation into a written spec with test seams |
+| `orchestrate` | You judge, other model CLIs execute in isolated worktrees. Verify before landing |
 
 ### Writing and process
 
 | Skill | Purpose |
 |---|---|
 | `unslop` | Cut AI tells from writing |
+| `technical-writing` | Diátaxis mode, Google style, STE, and Global English for human-facing docs |
 | `writing-for-agents` | Reference for writing skills and agent-facing docs |
 | `grill-with-docs` | Relentless interview that writes glossary terms and ADRs as they resolve |
 | `grilling` | Interview primitive. Loaded by `grill-with-docs` |
 | `domain-modeling` | Glossary and ADR discipline. Loaded by `grill-with-docs` |
 | `show-me-your-work` | TSV decision trail: what, why, evidence, result |
 | `figure-it-out` | Auditable playbook when no narrower one fits, including debugging |
-| `coding-standard` | TypeScript, JavaScript, React, and Node conventions |
+| `typescript-best-practices` | TypeScript rules grounding `principle-type-system-discipline` in syntax |
+| `codebase-design` | Deep-module vocabulary: interface, seam, adapter, depth, leverage, locality |
+| `improve` | Read-only nine-category audit, HTML report, then executor-ready plans |
 | `session-handoff` | Close out `decisions.tsv` at end of session |
 | `update-docs` | Align README and `docs/` after a milestone |
 
@@ -60,17 +66,17 @@ Superpowers is off. Mapping against its 14 workflows:
 
 | Superpowers skill | abbestack |
 |---|---|
-| `requesting-code-review` | `interrogate` + `blast-radius` |
-| `dispatching-parallel-agents` | `arena` |
+| `requesting-code-review` | `interrogate` + `blast-radius` + `spec-review` |
+| `dispatching-parallel-agents` | `orchestrate` |
 | `verification-before-completion` | `principle-prove-it-works` |
 | `writing-skills` | `writing-for-agents` |
 | `brainstorming` | `grill-with-docs` |
 | `systematic-debugging` | `figure-it-out` + `principle-fix-root-causes` |
 | `test-driven-development` | accepted gap |
-| `writing-plans` | accepted gap. `grill-with-docs` is the interview |
-| `executing-plans` | accepted gap. Follow a written plan as markdown |
+| `writing-plans` | `to-spec` for specs, `improve` for executor-ready plans |
+| `executing-plans` | `improve execute` dispatches and reviews; `orchestrate` owns the lanes |
 | `receiving-code-review` | accepted gap |
-| `subagent-driven-development` | accepted gap. `arena` is N agents at one task, not N tasks |
+| `subagent-driven-development` | `orchestrate` |
 | `using-git-worktrees` | accepted gap. Claude Code has EnterWorktree |
 | `finishing-a-development-branch` | accepted gap. `blast-radius` has "Before you merge" |
 | `using-superpowers` | no router, no SessionStart hook |
@@ -112,7 +118,7 @@ Teammates with Claude Code can also:
 claude plugin install <git-url-for-this-repo>
 ```
 
-Do not keep a third copy of a workflow beside the junction. Workspace skills that every harness should see (`coding-standard`, `session-handoff`, `update-docs`) live in this repo.
+Do not keep a third copy of a workflow beside the junction. Workspace skills that every harness should see (`typescript-best-practices`, `session-handoff`, `update-docs`) live in this repo.
 
 ## Development
 
