@@ -22,8 +22,10 @@ clean() {
 }
 
 mkdir -p "$(dirname "$LOG")"
+# Append, never truncate: if the -s check ever misfires, the header lands
+# mid-file instead of wiping the log.
 if [ ! -s "$LOG" ]; then
-  printf 'ts\tphase\tdecision\twhy\tevidence\tresult\n' > "$LOG"
+  printf 'ts\tphase\tdecision\twhy\tevidence\tresult\n' >> "$LOG"
 fi
 
 printf '%s\t%s\t%s\t%s\t%s\t%s\n' \

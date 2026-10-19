@@ -22,8 +22,10 @@ function Clean([string] $Value) {
 $dir = Split-Path -Parent $Logfile
 if ($dir) { New-Item -ItemType Directory -Force -Path $dir | Out-Null }
 
+# Append, never truncate: if the empty check ever misfires, the header lands
+# mid-file instead of wiping the log.
 if (-not (Test-Path -LiteralPath $Logfile) -or (Get-Item -LiteralPath $Logfile).Length -eq 0) {
-  [System.IO.File]::WriteAllText(
+  [System.IO.File]::AppendAllText(
     $Logfile,
     "ts`tphase`tdecision`twhy`tevidence`tresult`n",
     [System.Text.UTF8Encoding]::new($false)
