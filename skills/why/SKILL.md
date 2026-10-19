@@ -93,7 +93,7 @@ Capture this as seed context (file paths, symbols, commits, PR numbers, linked t
 
 ## Step 3. Spawn Parallel Investigators (default posture)
 
-**Default to the full parallel investigation.** You cannot tell from the question alone which source holds the answer without looking. So look across all three sources, in parallel, by default. One investigator per source; each owns one tool's query vocabulary and result shape. Launch them in a single message so they run concurrently.
+**Default to the full parallel investigation.** You cannot tell from the question alone which source holds the answer without looking. So look across all three sources, in parallel, by default. One investigator per source; each owns one tool's query vocabulary and result shape. Launch them in a single message so they run concurrently. Each investigator is a read-only subagent on the **explore** role in [`model-roster.md`](../orchestrate/references/model-roster.md); put each one on a different model from that row.
 
 Each investigator gets:
 1. The base prompt from `references/investigator-prompt.md`
@@ -125,23 +125,20 @@ If your scope assessment suggests a single-commit trivial target where the PR de
 
 ## Step 4. Synthesize
 
-Spawn one synthesizer subagent:
+You are the synthesizer. Write the synthesis with this thread's own model; do not hand it to a subagent (the **explain** role in [`model-roster.md`](../orchestrate/references/model-roster.md)).
 
-- `subagent_type`: `generalPurpose`
-- `model`: your configured why-synthesizer model
-
-The synthesizer gets:
+Work from:
 1. The investigator findings, including any null results and any sources skipped with justification
 2. The code anchor from Step 2 (file paths, symbols, commit hashes, PR numbers, ticket IDs)
 3. The user's original question
 4. The epistemics framework from `references/epistemics.md`
-5. The synthesizer prompt template from `references/synthesizer-prompt.md`
+5. The instructions and output format in `references/synthesizer-prompt.md`
 
-Its job is the final output: a confidence-weighted, evidence-cited narrative with clearly separated "what we know" and "what we're inferring" sections, plus honest acknowledgment of gaps and null-result sources.
+The job is the final output: a confidence-weighted, evidence-cited narrative with clearly separated "what we know" and "what we're inferring" sections, plus honest acknowledgment of gaps and null-result sources.
 
 ## Step 5. Present
 
-Take the synthesizer's output and present it to the user. You may lightly edit for clarity or add context from the conversation, but **do not rewrite the confidence language**. The epistemic framing is the product. Dropping the hedges to sound more authoritative is the exact failure mode this skill exists to prevent.
+Present the synthesis to the user. **Keep the confidence language exactly as calibrated.** The epistemic framing is the product. Dropping the hedges to sound more authoritative is the exact failure mode this skill exists to prevent.
 
 ## Output Format
 
@@ -185,7 +182,7 @@ After the Sources Consulted block, if the user's `why` question is a precursor t
 
 - `references/epistemics.md`. Confidence tiers and phrasing guide. The synthesizer must follow it.
 - `references/investigator-prompt.md`. Base prompt template for investigator subagents.
-- `references/synthesizer-prompt.md`. Prompt template for the synthesizer subagent, including the output format.
+- `references/synthesizer-prompt.md`. Synthesis instructions for this thread, including the output format.
 - `references/sources/notion.md`. Playbook for the Notion investigator.
 - `references/sources/code-archaeology.md`. Playbook material for the source-control investigator.
 - `references/sources/incident-postmortem.md`. Cross-cutting playbook; give it to any investigator when the target code looks defensive.

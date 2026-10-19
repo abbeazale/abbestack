@@ -17,7 +17,15 @@ param(
 # Output patterns are checked BEFORE the exit code, deliberately. A CLI may
 # print a quota error and still exit 0, and misreading that as success would
 # silently label a failed review as a cross-model one.
+#
+# The scan stops at a bound for exit-0 output. A quota or auth wall is a short
+# message; a long answer on a clean exit is a real review, and a review can
+# discuss rate limits. Past the bound, exit 0 means ok. A non-zero exit is
+# always scanned in full.
+$ClassifyScanBound = 2000
+
 function Classify-Output([int] $Code, [string] $Out) {
+  if ($Code -eq 0 -and ([string]$Out).Length -gt $ClassifyScanBound) { return 'ok' }
   $lower = ([string]$Out).ToLowerInvariant()
 
   foreach ($p in @(
@@ -47,19 +55,22 @@ function Classify-Output([int] $Code, [string] $Out) {
   return 'ok'
 }
 
+# Models and effort follow the review role in
+# skills/orchestrate/references/model-roster.md; change both together.
 function Get-FamilyCommand([string] $F) {
   switch ($F) {
     'claude' {
-      [pscustomobject]@{ Bin = 'claude'; Args = @('-p'); Display = 'claude -p' }
-    }
-    'grok' {
-      [pscustomobject]@{ Bin = 'grok'; Args = @('-p'); Display = 'grok -p' }
+      [pscustomobject]@{
+        Bin     = 'claude'
+        Args    = @('-p', '--model', 'claude-opus-5-5', '--effort', 'high')
+        Display = 'claude -p --model claude-opus-5-5 --effort high'
+      }
     }
     'codex' {
       [pscustomobject]@{
         Bin     = 'codex'
-        Args    = @('exec', '--skip-git-repo-check')
-        Display = 'codex exec --skip-git-repo-check'
+        Args    = @('exec', '--skip-git-repo-check', '-m', 'gpt-6.1-sol', '-c', 'model_reasoning_effort=high')
+        Display = 'codex exec --skip-git-repo-check -m gpt-6.1-sol -c model_reasoning_effort=high'
       }
     }
     default { $null }
@@ -265,7 +276,7 @@ function Invoke-Panel([string] $Family, [string] $PromptFile) {
 
 if (-not $DotSourceOnly) {
   if ([string]::IsNullOrWhiteSpace($Family) -or [string]::IsNullOrWhiteSpace($PromptFile)) {
-    [Console]::Error.WriteLine('usage: panel.ps1 <claude|grok|codex> <prompt-file>')
+    [Console]::Error.WriteLine('usage: panel.ps1 <claude|codex> <prompt-file>')
     exit 2
   }
   Invoke-Panel $Family $PromptFile

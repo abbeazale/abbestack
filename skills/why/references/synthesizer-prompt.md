@@ -1,6 +1,6 @@
 # Synthesizer Prompt Template
 
-Build the synthesizer's prompt from this template; fill in the placeholders.
+This thread is the synthesizer. Follow these instructions directly; the placeholders name your inputs.
 
 ---
 

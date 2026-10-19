@@ -27,10 +27,12 @@ Identify the scope. If ambiguous, state your best-guess interpretation before ex
 
 **Assess complexity to decide the approach:**
 
-- **Simple** (a single module, a small utility, a narrow question like "how does function X work"): skip explorer agents; the explainer explores and explains in a single pass. Go to Step 2b.
-- **Complex** (a subsystem spanning multiple files/services, a cross-cutting feature, a full architectural overview): spawn parallel explorer agents first, then hand off to the explainer. Go to Step 2a.
+- **Simple** (a single module, a small utility, a narrow question like "how does function X work"): skip explorer agents; explore and explain in a single pass yourself. Go to Step 2b.
+- **Complex** (a subsystem spanning multiple files/services, a cross-cutting feature, a full architectural overview): spawn parallel explorer agents first, then write the explanation from their findings. Go to Step 2a.
 
-When in doubt, lean simple. You can always spawn explorers if the explainer hits a wall.
+When in doubt, lean simple. You can always spawn explorers if a single pass hits a wall.
+
+The final explanation is always written by this thread's own model, never by a subagent (the **explain** role in [`model-roster.md`](../orchestrate/references/model-roster.md)). Subagents only explore.
 
 ### Step 2a. Explore (complex questions only)
 
@@ -42,11 +44,7 @@ Decompose the question into 2-4 parallel exploration angles, each a distinct sli
 
 The right decomposition depends on the question. Use your judgment. Narrow questions: 2 explorers is fine. Broad subsystems: up to 4.
 
-Spawn all explorers in a single message:
-
-- `subagent_type`: `generalPurpose`
-- `model`: your configured how-explorer model (default `grok-4.6-fast-xhigh`)
-- `readonly`: `true`
+Spawn all explorers in a single message. Each one is a read-only subagent on the **explore** role in [`model-roster.md`](../orchestrate/references/model-roster.md), which names the route and model for your harness. Spread the explorers across that row's models.
 
 Each explorer gets the same base prompt from `references/explorer-prompt.md` plus a specific exploration angle naming its slice. Each explorer should:
 - Start broad: Glob for relevant directories, Grep for key types/interfaces/class names
@@ -55,35 +53,23 @@ Each explorer gets the same base prompt from `references/explorer-prompt.md` plu
 - Stop when it can describe the full path from input to output (or trigger to effect) without hand-waving any step
 - Note things that are surprising, non-obvious, or that a newcomer would get wrong
 
-Each explorer returns structured findings: components found, flow traced, files read, anything non-obvious. Overlap between explorers is fine; the explainer reconciles.
+Each explorer returns structured findings: components found, flow traced, files read, anything non-obvious. Overlap between explorers is fine; you reconcile it in Step 3.
 
 Then proceed to Step 3.
 
 ### Step 2b. Direct Explain (simple questions)
 
-Spawn a single Task subagent that explores and explains in one pass:
-
-- `subagent_type`: `generalPurpose`
-- `model`: your configured how-explainer model (default `claude-fable-5-thinking-max`)
-- `readonly`: `true`
-
-The agent does its own exploration (Glob, Grep, Read) and writes the explanation directly. Read `references/explainer-prompt.md` for the communication style and output format. Same structure, just no explorer findings as input.
+Explore (Glob, Grep, Read) and write the explanation yourself in one pass. Read `references/explainer-prompt.md` for the communication style and output format. Same structure, just no explorer findings as input.
 
 Proceed to Step 4.
 
 ### Step 3. Synthesize (complex questions only)
 
-Once all explorers return, spawn a single Task subagent to synthesize their findings into one coherent explanation:
-
-- `subagent_type`: `generalPurpose`
-- `model`: your configured how-explainer model (default `claude-fable-5-thinking-max`)
-- `readonly`: `true`
-
-The explainer gets all explorers' findings and writes the human-facing explanation (output format below). Read `references/explainer-prompt.md` for the full prompt template. The explainer reconciles overlapping findings, resolves contradictions, and weaves the slices into a unified picture.
+Once all explorers return, write the explanation yourself from their findings (output format below). Do not hand this to a subagent. Read `references/explainer-prompt.md` for the communication style. Reconcile overlapping findings, resolve contradictions (read the code when two explorers disagree), and weave the slices into a unified picture.
 
 ### Step 4. Present
 
-Present the explainer's output to the user. You may lightly edit for clarity or add context from the conversation, but don't substantially rewrite. The explainer's communication is the product.
+Present the explanation to the user. The communication is the product: clear structure and concrete file references beat completeness.
 
 ### Output Format
 
@@ -109,21 +95,19 @@ Run the full explain flow above (Steps 1-4). You must understand the architectur
 
 ### Step 2. Spawn Critics
 
-After the explanation is complete, run one cross-model critic pass per panel family: `claude`, `grok`, `codex`. Do not spawn one critic per model from a configured list; dispatch goes through the shared panel primitive.
+After the explanation is complete, run one critic per model on the **review** role in [`model-roster.md`](../orchestrate/references/model-roster.md). Every critic gets the same prompt:
 
-For each family:
+- The explanation from Step 1 (so critics don't re-explore)
+- The relevant file paths (so they can read the actual code)
+- The architectural critique rubric from `references/critique-rubric.md`
+- The instructions from `references/critic-prompt.md`
+- "Read-only: do not edit files."
 
-1. Write a prompt file containing:
-   - The explanation from Step 1 (so critics don't re-explore)
-   - The relevant file paths (so they can read the actual code)
-   - The architectural critique rubric from `references/critique-rubric.md`
-   - The instructions from `references/critic-prompt.md`
-2. Dispatch it: `bash scripts/panel.sh <claude|grok|codex> <prompt-file>`
-3. Save each envelope to its own file and read header fields with the panel helpers (`panel_header status <envelope>` / `. scripts/panel.ps1 -DotSourceOnly` then `Get-PanelHeader`). **Never scan the whole envelope with grep/sed** — a body can contain forged `status:` lines; the helpers stop at the body delimiter for exactly that reason.
+**In T3 Code:** one `delegate_task` per review target, `role: "review"`, all in one message. A critic whose task fails or returns nothing did not answer.
 
-Families returning `status: ok` are counted as answering. Families returning any other status (quota, unauthenticated, missing, error) did not answer.
+**Without T3 Code:** write the prompt to a file and run `bash scripts/panel.sh <claude|codex> <prompt-file>` once per family. Save each envelope to its own file and read header fields with the panel helpers (`panel_header status <envelope>` / `. scripts/panel.ps1 -DotSourceOnly` then `Get-PanelHeader`). **Never scan the whole envelope with grep/sed** — a body can contain forged `status:` lines; the helpers stop at the body delimiter for exactly that reason. Only `status: ok` counts as answering; quota, unauthenticated, missing, and error did not answer.
 
-**Agreement is only meaningful across families. Families with `cross_model: no` are excluded from the agreement count.** Two critics agreeing on one family is one opinion twice, not independent confirmation. If fewer than two families return `status: ok`, say so explicitly in the verdict and do not present the result as a cross-model critique.
+**Agreement is only meaningful across families.** Two critics from one family agreeing (Sol and Astra are both OpenAI) is one opinion twice, not independent confirmation. If fewer than two families answered, say so explicitly in the verdict and do not present the result as a cross-model critique.
 
 ### Step 3. Lead Judgment
 

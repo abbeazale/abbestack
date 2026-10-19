@@ -53,7 +53,7 @@ If the repo has no working verification command, record it. "Establish a verific
 
 Work the nine categories in [references/audit-playbook.md](references/audit-playbook.md) — read it now. Correctness, security, performance, test coverage, tech debt and architecture, dependencies and migrations, DX and tooling, docs, and direction.
 
-Fan out with parallel read-only subagents, one per category or cluster. **Subagents inherit none of this context**, so each prompt must carry:
+Fan out with parallel read-only subagents, one per category or cluster, on the **explore** role in [`model-roster.md`](../orchestrate/references/model-roster.md). For correctness and security on `deep`, use the high-effort explore pick. **Subagents inherit none of this context**, so each prompt must carry:
 
 - The absolute path to `references/audit-playbook.md` and the exact section headings to read, **always including "## Finding format"**.
 - The recon facts that scope the search: languages, frameworks, key directories, what to skip.

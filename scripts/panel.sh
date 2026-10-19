@@ -15,8 +15,18 @@ set -uo pipefail
 # Output patterns are checked BEFORE the exit code, deliberately. A CLI may
 # print a quota error and still exit 0, and misreading that as success would
 # silently label a failed review as a cross-model one.
+#
+# The scan stops at a bound for exit-0 output. A quota or auth wall is a short
+# message; a long answer on a clean exit is a real review, and a review can
+# discuss rate limits. Past the bound, exit 0 means ok. A non-zero exit is
+# always scanned in full.
+CLASSIFY_SCAN_BOUND=2000
+
 classify_output() {
   local code="$1" out="$2" lower
+  if [ "$code" -eq 0 ] && [ "${#out}" -gt "$CLASSIFY_SCAN_BOUND" ]; then
+    printf 'ok\n'; return 0
+  fi
   lower=$(printf '%s' "$out" | tr '[:upper:]' '[:lower:]')
 
   case "$lower" in
@@ -32,12 +42,13 @@ classify_output() {
   printf 'ok\n'
 }
 
-# family_command <family> -> prints the argv template, or returns 1 if unknown
+# family_command <family> -> prints the argv template, or returns 1 if unknown.
+# Models and effort follow the review role in
+# skills/orchestrate/references/model-roster.md; change both together.
 family_command() {
   case "$1" in
-    claude) printf 'claude -p\n' ;;
-    grok)   printf 'grok -p\n' ;;
-    codex)  printf 'codex exec --skip-git-repo-check\n' ;;
+    claude) printf 'claude -p --model claude-opus-5-5 --effort high\n' ;;
+    codex)  printf 'codex exec --skip-git-repo-check -m gpt-6.1-sol -c model_reasoning_effort=high\n' ;;
     *)      return 1 ;;
   esac
 }
@@ -156,7 +167,7 @@ dispatch() {
 # Only run when executed directly, so tests can source this file safely.
 if [ "${BASH_SOURCE[0]}" = "$0" ]; then
   if [ "$#" -ne 2 ]; then
-    printf 'usage: panel.sh <claude|grok|codex> <prompt-file>\n' >&2
+    printf 'usage: panel.sh <claude|codex> <prompt-file>\n' >&2
     exit 2
   fi
   dispatch "$1" "$2"

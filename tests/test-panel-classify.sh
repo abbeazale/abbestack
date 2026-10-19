@@ -24,4 +24,10 @@ check "auth phrasing" "unauthenticated" "$(classify_output 1 'invalid API key pr
 check "bare 429 in body is not quota" "ok" "$(classify_output 0 'reviewed 429 lines, no issues')"
 check "quota in prose is not quota" "ok" "$(classify_output 0 'the quota system looks well designed')"
 
+# Live false positive, 2026-08-25: grok's review of panel.sh named the
+# rate-limit flaw, and the whole-output scan dropped grok from the panel.
+long_review="$(printf 'Finding %s: the retry loop has no rate limit backoff and no quota check.\n' $(seq 1 40))"
+check "long review naming rate limit is ok" "ok" "$(classify_output 0 "$long_review")"
+check "long output with failing exit still reads quota" "quota" "$(classify_output 1 "$long_review")"
+
 finish

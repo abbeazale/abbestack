@@ -16,12 +16,9 @@ The founding rule survives unchanged: **the advisor never edits source code.** I
 
 ### Dispatch
 
-**`orchestrate` owns the dispatch mechanics.** It carries the verified lane table, the worktree discipline, the drift tells per model family, and the no-co-author rule. Read it rather than re-deriving any of that here. This section covers only what is specific to executing a plan.
+**`orchestrate` owns the dispatch mechanics.** It carries the T3 Code and CLI routes, the worktree discipline, the drift tells, and the no-co-author rule. The executor models are the **execute** role in [`model-roster.md`](../../orchestrate/references/model-roster.md). Read those rather than re-deriving any of that here. This section covers only what is specific to executing a plan.
 
-One delegate, one plan, one worktree. Two lane shapes:
-
-- **A CLI lane** — `agy`, `grok`, or `agent` per the `orchestrate` table, each pinned to an explicit model and pointed at its own worktree. Prefer this when the plan is mechanical and you want the cost profile the economics argument promises.
-- **An in-harness subagent** — one `general-purpose` agent with `isolation: "worktree"`, default model `sonnet`, or whatever the user named (`execute 003 haiku`). Prefer this when the plan needs tools the CLI lanes do not have.
+One delegate, one plan, one worktree. In T3 Code that is one `delegate_task` with `isolation: "worktree"` on an execute-role target (Opus 5.5 or GPT-6.1 Sol), or whatever the user named (`execute 003 sol`). Without T3 Code, use that model's CLI fallback from the roster, pointed at its own worktree.
 
 Say which lane and which model you used. A run that does not name the executor is not auditable.
 

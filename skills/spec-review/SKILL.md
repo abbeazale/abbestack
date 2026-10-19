@@ -18,7 +18,7 @@ Each axis runs as its own sub-agent so neither pollutes the other's context. Thi
 Three neighbours cover different ground. Reach for the right one:
 
 - Claude Code's built-in `/code-review` hunts correctness bugs and reuse or efficiency cleanups, and can apply fixes. It has no spec axis. Run it as well, not instead.
-- `interrogate` runs the same adversarial prompt across model families through `scripts/panel.sh`. Its signal is model diversity. This skill's signal is axis separation, and both sub-agents can be the same family.
+- `interrogate` runs the same adversarial prompt across model families on the review role. Its signal is model diversity. This skill's signal is axis separation, and both sub-agents can be the same family.
 - `blast-radius` asks what a change breaks elsewhere. This skill asks whether the change is the right change.
 
 ## Process
@@ -81,7 +81,7 @@ Each smell reads *what it is* then *how to fix it*. Match each against the diff:
 
 ### 4. Spawn both sub-agents in parallel
 
-Send both in one message so they run at the same time. Neither sees the other's brief.
+Send both in one message so they run at the same time. Neither sees the other's brief. Both are read-only subagents on the **review** role in [`model-roster.md`](../orchestrate/references/model-roster.md) (in T3 Code, `delegate_task` with `role: "review"`); any model from that row will do for either axis.
 
 **Standards sub-agent.** Give it the diff command, the commit list, the paths of the standards sources from step 3, and the smell baseline pasted in full, because the sub-agent has no other access to it. Then the brief:
 

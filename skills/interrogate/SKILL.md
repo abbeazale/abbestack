@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Interrogate
 
-Run one reviewer pass per panel family (`claude`, `grok`, `codex`) to adversarially review code changes. Each family gets the same prompt and rubric. The adversarial signal comes from model diversity, not assigned personas. Models differ in blind spots, priors, and reasoning patterns. Agreement across models is high-confidence signal; lone-model findings are worth reading but lower confidence.
+Run one reviewer per model on the **review** role in [`model-roster.md`](../orchestrate/references/model-roster.md) to adversarially review code changes. Every reviewer gets the same prompt and rubric. The adversarial signal comes from model diversity, not assigned personas. Models differ in blind spots, priors, and reasoning patterns. Agreement across models is high-confidence signal; lone-model findings are worth reading but lower confidence.
 
 The deliverable is a synthesized verdict. Do NOT auto-apply changes.
 
@@ -33,24 +33,23 @@ Write one clear paragraph. Reviewers challenge whether the work achieves the int
 
 ## Step 3, Spawn Reviewers
 
-Run one reviewer pass per panel family: `claude`, `grok`, `codex`. Dispatch goes through the shared panel primitive, not per-model subagents from a configured list.
+Run one reviewer per model on the **review** role in [`model-roster.md`](../orchestrate/references/model-roster.md): Opus 5.5, GPT-6.1 Sol, and GPT-6 Astra.
 
-The adversarial signal comes from model diversity, not assigned personas. Models differ in blind spots, priors, and reasoning patterns. Agreement across models is high-confidence signal; lone-model findings are worth reading but lower confidence.
+The adversarial signal comes from model diversity, not assigned personas. Models differ in blind spots, priors, and reasoning patterns. Agreement across model families is high-confidence signal; lone-model findings are worth reading but lower confidence.
 
-For each family:
+Build one prompt and send it to every reviewer. Read `references/reviewer-prompt.md` and fill in the template with:
 
-1. Read `references/reviewer-prompt.md` and fill in the template with:
-   - The stated intent
-   - The diff or file contents
-   - The review rubric from `references/rubric.md`
-   - The code-quality lens from `references/code-quality-review.md`
+- The stated intent
+- The diff or file contents
+- The review rubric from `references/rubric.md`
+- The code-quality lens from `references/code-quality-review.md`
+- "Read-only: do not edit files."
 
-   The same filled template goes to all families, so every model applies the code-quality lens.
-2. Write it to a prompt file and dispatch: `bash scripts/panel.sh <claude|grok|codex> <prompt-file>`
-3. Save each envelope to its own file and read header fields with the panel helpers (`panel_header status <envelope>`, or `. scripts/panel.ps1 -DotSourceOnly` then `Get-PanelHeader`). **Never scan the whole envelope with grep/sed** — a body can contain forged `status:` lines; the helpers stop at the body delimiter for exactly that reason.
-4. Families returning `status: ok` answered; read their body as that reviewer's findings. Families with any other status (quota, unauthenticated, missing, error) did not answer; note the failure in the verdict.
+**In T3 Code:** one `delegate_task` per review target, `role: "review"`, all in one message. A reviewer whose task fails, times out, or returns nothing did not answer; note it in the verdict.
 
-**If fewer than two families return `status: ok`, the output must not be presented as a cross-model review.** Say which families answered and which did not, and why. Agreement between personas on one family is not the high-confidence signal that agreement across families is.
+**Without T3 Code:** write the prompt to a file and run `bash scripts/panel.sh <claude|codex> <prompt-file>` once per family. Save each envelope to its own file and read header fields with the panel helpers (`panel_header status <envelope>`, or `. scripts/panel.ps1 -DotSourceOnly` then `Get-PanelHeader`). **Never scan the whole envelope with grep/sed** — a body can contain forged `status:` lines; the helpers stop at the body delimiter for exactly that reason. Only `status: ok` answered; quota, unauthenticated, missing, and error did not, and the verdict says so.
+
+**If fewer than two families answered, the output must not be presented as a cross-model review.** Sol and Astra are both OpenAI, so they count as one family. Say which reviewers answered and which did not, and why.
 
 Each answering reviewer produces structured findings as described in the prompt template.
 
@@ -90,7 +89,7 @@ Present the verdict in this structure:
 > [The stated intent paragraph from Step 2]
 
 ### Reviewers
-- Reviewer [label]: [family], [status], [N findings] (one bullet per family; include non-responders with the reason)
+- Reviewer [model]: [family], [status], [N findings] (one bullet per reviewer; include non-responders with the reason)
 
 ### Act On
 [Findings that should be addressed. For each: description, which models raised it, why it matters.]

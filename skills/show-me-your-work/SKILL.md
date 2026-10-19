@@ -66,16 +66,16 @@ Fix the log, not the story. If the work diverged from what a row claims, the row
 
 By default, self-audit alone closes the run. An independent cross-model pass over the trail is **opt-in**: request it explicitly ("cross-review the trail") when the work is high-stakes enough that fresh eyes from another model family are worth the quota.
 
-When it does run, dispatch goes through the shared panel primitive (`bash scripts/panel.sh <claude|grok|codex> <prompt-file>`); do not hand-roll subagent spawns for it. The reviewer reads the audit trail and the run's transcript, then flags what the user should pay attention to. Not a redo of the work, a scan for what's suboptimal or risky.
+When it does run, send one reviewer per model on the **review** role in [`model-roster.md`](../orchestrate/references/model-roster.md): `delegate_task` in T3 Code, otherwise `bash scripts/panel.sh <claude|codex> <prompt-file>`. The reviewer reads the audit trail and the run's transcript, then flags what the user should pay attention to. Not a redo of the work, a scan for what's suboptimal or risky.
 
 - Decisions logged with weak or absent evidence.
 - Verification steps skipped or claimed without proof in the transcript.
 - Choices that look risky in hindsight (premature, scope-creeping, papering over a symptom).
 - Gaps the user would otherwise miss on a casual skim.
 
-The reply ends with an "Attention" section only when the cross-review was requested. Lead with which families actually answered (`reviewed by claude, grok; codex quota`), then list each flag pointing to specific rows or moments. "No flags" is a valid value; the family names are not.
+The reply ends with an "Attention" section only when the cross-review was requested. Lead with which reviewers actually answered (`reviewed by opus-5.5, gpt-6.1-sol; gpt-6-astra failed`), then list each flag pointing to specific rows or moments. "No flags" is a valid value; the family names are not.
 
-**A degraded result cannot serve as the independent review.** Families returning anything other than `status: ok` did not review; if fewer than two families answered, say so plainly and do not present the pass as cross-model.
+**A degraded result cannot serve as the independent review.** A reviewer that failed, timed out, or (on the CLI panel) returned anything other than `status: ok` did not review. Sol and Astra are both OpenAI and count as one family; if fewer than two families answered, say so plainly and do not present the pass as cross-model.
 
 ## Reviewing the trail
 
