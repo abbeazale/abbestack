@@ -42,6 +42,34 @@ while IFS= read -r entry; do
   [ -d "$SKILLS/$entry" ] || fail "index lists '$entry' but skills/$entry does not exist"
 done < <(sed -n 's/^- \([a-z0-9-]\+\).*/\1/p' "$INDEX")
 
+# The principle leaves are user-invoked, so the principles router is the only
+# way an agent reaches one. Every leaf must have a row there.
+ROUTER="$SKILLS/principles/SKILL.md"
+if [ -f "$ROUTER" ]; then
+  while IFS= read -r dir; do
+    leaf=$(basename "$dir")
+    grep -qF -- "](../$leaf/SKILL.md)" "$ROUTER" || fail "$leaf: no row in principles/SKILL.md"
+  done < <(find "$SKILLS" -mindepth 1 -maxdepth 1 -type d -name 'principle-*' | sort)
+fi
+
+# Every relative markdown link to a .md file must resolve. Fenced code blocks
+# are skipped: they hold example layouts, not links.
+while IFS= read -r file; do
+  base=$(dirname "$file")
+  while IFS=$'\t' read -r line target; do
+    [ -e "$base/$target" ] || fail "${file#"$SKILLS"/}:$line links to missing $target"
+  done < <(awk '
+    /^[ \t]*```/ { fence = !fence; next }
+    fence { next }
+    {
+      s = $0
+      while (match(s, /\]\([^)#: ]+\.md\)/)) {
+        printf "%d\t%s\n", NR, substr(s, RSTART + 2, RLENGTH - 3)
+        s = substr(s, RSTART + RLENGTH)
+      }
+    }' "$file")
+done < <(find "$SKILLS" -type f -name '*.md' | sort)
+
 if [ "$problems" -ne 0 ]; then
   printf '\n%d problem(s)\n' "$problems"
   exit 1

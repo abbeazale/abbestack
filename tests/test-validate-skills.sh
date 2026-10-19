@@ -51,4 +51,42 @@ printf -- '- ghost\n' > "$TMP/ghost/skills/INDEX.md"
 bash "$VALIDATE" "$TMP/ghost" >/dev/null 2>&1
 check "index entry with no dir exits 1" "1" "$?"
 
+# A link to a missing .md file fails; the same link inside a code fence does not.
+mkdir -p "$TMP/links/skills/delta"
+cat > "$TMP/links/skills/delta/SKILL.md" <<'EOF'
+---
+name: delta
+description: Links out.
+---
+See [missing](MISSING.md).
+EOF
+printf -- '- delta\n' > "$TMP/links/skills/INDEX.md"
+bash "$VALIDATE" "$TMP/links" >/dev/null 2>&1
+check "broken relative link exits 1" "1" "$?"
+
+cat > "$TMP/links/skills/delta/SKILL.md" <<'EOF'
+---
+name: delta
+description: Links out.
+---
+```md
+- [Example](./src/example/CONTEXT.md)
+```
+EOF
+bash "$VALIDATE" "$TMP/links" >/dev/null 2>&1
+check "link inside code fence is ignored" "0" "$?"
+
+# A principle leaf with no row in the principles router fails.
+mkdir -p "$TMP/router/skills/principles" "$TMP/router/skills/principle-x"
+for s in principles principle-x; do
+  printf -- '---\nname: %s\ndescription: d\n---\nBody.\n' "$s" > "$TMP/router/skills/$s/SKILL.md"
+done
+printf -- '- principles\n- principle-x\n' > "$TMP/router/skills/INDEX.md"
+bash "$VALIDATE" "$TMP/router" >/dev/null 2>&1
+check "principle leaf missing from router exits 1" "1" "$?"
+
+printf -- '| [principle-x](../principle-x/SKILL.md) | d |\n' >> "$TMP/router/skills/principles/SKILL.md"
+bash "$VALIDATE" "$TMP/router" >/dev/null 2>&1
+check "principle leaf in router exits 0" "0" "$?"
+
 finish

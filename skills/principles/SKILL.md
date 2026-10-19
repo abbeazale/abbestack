@@ -1,12 +1,13 @@
 ---
 name: principles
-description: Routing index for the ten curated engineering principle leaves. Use when deciding which principle applies to the work at hand.
+description: Routing index for the curated engineering principle leaves. Use when deciding which principle applies to the work at hand.
 ---
 
 # Principles
 
-Ten curated principle leaves. Each row is the trigger line from that leaf's
-own `description:`; follow the link to load the full skill.
+The curated principle leaves. Each row is the trigger line from that leaf's
+own `description:`; follow the link to load the full skill. The leaves are
+user-invoked, so this table is the only way an agent reaches them.
 
 | Leaf | Apply when |
 |---|---|
@@ -20,6 +21,7 @@ own `description:`; follow the link to load the full skill.
 | [principle-build-the-lever](../principle-build-the-lever/SKILL.md) | Any non-trivial work. Build the tool that does it or proves it instead of working by hand. |
 | [principle-sequence-verifiable-units](../principle-sequence-verifiable-units/SKILL.md) | Multi-step work. Break into units that each end in a verifiable state. |
 | [principle-boundary-discipline](../principle-boundary-discipline/SKILL.md) | Wiring validation, error handling, adapters. Concentrate guards at system boundaries. |
+| [principle-subtract-before-you-add](../principle-subtract-before-you-add/SKILL.md) | Sequencing an addition, refactor, or rewrite. Remove dead weight first, then build on the simpler base. |
 
 ## Deliberately absent
 
