@@ -8,7 +8,7 @@ Skills are plain markdown; the scripts are Bash (Git Bash on Windows) plus Power
 
 ### Principles
 
-A routing index (`principles`) over ten curated principle leaves:
+A routing index (`principles`) over the curated principle leaves:
 
 | Skill | Apply when |
 |---|---|
@@ -39,8 +39,13 @@ A routing index (`principles`) over ten curated principle leaves:
 | `interrogate` | Multi-family adversarial code review with a synthesized verdict |
 | `blast-radius` | Five-level evidence ladder for judging change risk. Auto-invocable |
 | `spec-review` | Two-axis diff review: repo standards plus fidelity to the originating spec |
+
+### Planning and delegation
+
+| Skill | Purpose |
+|---|---|
 | `to-spec` | Turn a grilled conversation into a written spec with test seams |
-| `orchestrate` | You judge, other model CLIs execute in isolated worktrees. Verify before landing |
+| `orchestrate` | You judge, other models execute in isolated worktrees (T3 Code `delegate_task` or the CLIs). Verify before landing |
 
 ### Writing and process
 
@@ -81,16 +86,30 @@ Superpowers is off. Mapping against its 14 workflows:
 | `finishing-a-development-branch` | accepted gap. `blast-radius` has "Before you merge" |
 | `using-superpowers` | no router, no SessionStart hook |
 
+## Model roster
+
+[`skills/orchestrate/references/model-roster.md`](skills/orchestrate/references/model-roster.md) is the one place that says which model fills which subagent role:
+
+| Role | Models | Used by |
+|---|---|---|
+| explore | GPT-6.1 Sol (medium, high when complex), GPT-6 Luna (max), Haiku 5.5 (max) | `how`, `why`, `improve` audits |
+| explain | This thread's own model, no subagent | `how`, `why` |
+| review | Opus 5.5, GPT-6.1 Sol, GPT-6 Astra, all high | `interrogate`, `how` critique, `spec-review`, `show-me-your-work` |
+| execute | Opus 5.5 or GPT-6.1 Sol | `orchestrate`, `improve execute` |
+
+Under T3 Code every subagent goes through `delegate_task`. Without it, skills fall back to the harness's own subagent tool or the `claude` and `codex` CLIs. Grok and Fable models are not used. When a model changes, edit the roster, plus the panel pins below for a review model.
+
 ## Cross-model panel
 
-Review skills dispatch to three CLI families through one shared primitive,
-`scripts/panel.sh` (PowerShell twin: `scripts/panel.ps1`):
+Without T3 Code, review skills dispatch through one shared primitive,
+`scripts/panel.sh` (PowerShell twin: `scripts/panel.ps1`), to two CLI families pinned to the review role:
 
 ```
-claude -p    grok -p    codex exec --skip-git-repo-check
+claude -p --model claude-opus-5-5 --effort high
+codex exec --skip-git-repo-check -m gpt-6.1-sol -c model_reasoning_effort=high
 ```
 
-**The panel needs at least two families answering for a genuine cross-model review.** It degrades honestly: every response carries an envelope with `status:` and `cross_model:` fields read through dedicated helpers, so a quota wall or missing binary is never presented as independent confirmation. When fewer than two families answer, the output says which families answered and explicitly declines to call itself cross-model.
+**A genuine cross-model review needs at least two families answering.** Sol and Astra are both OpenAI and count as one. The panel degrades honestly: every response carries an envelope with `status:` and `cross_model:` fields read through dedicated helpers, so a quota wall or missing binary is never presented as independent confirmation. When fewer than two families answer, the output says which families answered and explicitly declines to call itself cross-model.
 
 ## Decision logging
 
@@ -98,7 +117,9 @@ claude -p    grok -p    codex exec --skip-git-repo-check
 
 ## Install
 
-Two harnesses, two junctions. Junction, not symlink: `mklink /J` needs neither admin nor Developer Mode.
+Clone the repo, open an agent in it, and ask the agent to set abbestack up from this section. The steps below are written for that agent.
+
+Two harnesses, two junctions. Junction, not symlink: `mklink /J` needs neither admin nor Developer Mode. On macOS or Linux, use `ln -s` with the same source and target.
 
 **Claude Code.** Junction the repo root (not `skills/`) into the user skills dir. It auto-loads as `abbestack@skills-dir`. Restart the session before new skills appear. `plugin.json` `author` must be an object (`{"name": "..."}`), not a string, or `claude plugin validate` fails.
 
@@ -112,11 +133,9 @@ cmd /c mklink /J "%USERPROFILE%\.claude\skills\abbestack" "<repo>"
 cmd /c mklink /J "<workspace>\.agents\skills" "<repo>\skills"
 ```
 
-Teammates with Claude Code can also:
+**Codex per-skill junctions.** If `~/.codex/skills/` holds one junction per skill rather than one junction for the whole directory, adding or deleting a skill here needs a matching junction added or removed there. Check that every entry resolves afterwards.
 
-```
-claude plugin install <git-url-for-this-repo>
-```
+**Verify.** Run `bash scripts/validate-skills.sh`. In Claude Code, `claude plugin details abbestack` should list every skill in `skills/INDEX.md`.
 
 Do not keep a third copy of a workflow beside the junction. Workspace skills that every harness should see (`typescript-best-practices`, `session-handoff`, `update-docs`) live in this repo.
 
