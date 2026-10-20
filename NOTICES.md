@@ -8,7 +8,7 @@ abbestack vendors and adapts work from three MIT-licensed projects.
 
 Adapted here:
 - `skills/principles/` — routing index, written for this repo
-- `skills/principle-fix-root-causes/` — vendored substantially unmodified
+- `skills/principle-fix-root-causes/` — vendored substantially unmodified; synced to upstream `e5136d8` on 2026-10-20
 - `skills/principle-prove-it-works/` — vendored substantially unmodified
 - `skills/principle-laziness-protocol/` — vendored substantially unmodified
 - `skills/principle-type-system-discipline/` — vendored substantially unmodified
@@ -23,11 +23,11 @@ Adapted here:
 - `skills/technical-writing/` — vendored substantially unmodified; repo-specific voice notes re-pointed at `writing-for-agents` and the project's own formatter, and the `unslop` precedence rule made explicit
 - `skills/how/` — SKILL.md adapted: explorers spawn on the explore role in `skills/orchestrate/references/model-roster.md` (T3 Code `delegate_task` first); the explanation is written by the lead thread, not an explainer subagent; critics run on the roster review role, with `scripts/panel.sh` as the fallback and the two-family honesty rule; `references/` vendored substantially unmodified. Upstream has since removed Critique mode; abbestack keeps it
 - `skills/why/` — SKILL.md adapted: evidence sources cut to git history, Notion MCP, and GitHub issues; citation discipline retained verbatim; unused source playbooks removed; investigators spawn on the model roster explore role, and the lead thread writes the synthesis instead of a synthesizer subagent
-- `skills/show-me-your-work/` — SKILL.md adapted: the helper re-pointed at abbestack's `scripts/log.sh` and `scripts/log.ps1`, the template at `templates/`, the transcript audit at Claude Code's `~/.claude/projects/` paths, and an opt-in cross-model review of the trail added on the model roster review role, with `scripts/panel.sh` as the fallback
+- `skills/show-me-your-work/` — SKILL.md adapted: the helper re-pointed at abbestack's `scripts/log.sh` and `scripts/log.ps1`, the template at `templates/`, the transcript audit at Claude Code's `~/.claude/projects/` paths, the multi-run `start` row and append-only audit synced from upstream `12d587d` (delegated child tasks named as runs), and an opt-in cross-model review of the trail added on the model roster review role, with `scripts/panel.sh` as the fallback
 - `skills/teach/` — adapted from pstack's `teach`, grafted with comprehension-checking from mattpocock/skills `productivity/teach`
 - `skills/interrogate/` — SKILL.md adapted: reviewers run on the model roster review role (T3 Code `delegate_task` first, `scripts/panel.sh` as the fallback) with the two-family honesty rule; `references/` vendored substantially unmodified
 - `skills/blast-radius/` — vendored substantially unmodified
-- `skills/typescript-best-practices/` — vendored substantially unmodified; principle references re-pointed at abbestack's `principle-type-system-discipline` and `principle-boundary-discipline`
+- `skills/typescript-best-practices/` — vendored substantially unmodified; principle references re-pointed at abbestack's `principle-type-system-discipline` and `principle-boundary-discipline`; the type-guard brand (`0317eb8`), schema-first zod example (`23e4138`), and "Schemas before guards" row synced on 2026-10-20; upstream's `disable-model-invocation` and `paths` not taken, so the skill still loads on any `.ts` edit
 - `skills/figure-it-out/` — SKILL.md adapted: dangling pstack playbooks and non-vendored principle leaves removed or re-pointed at vendored skills (`show-me-your-work`, `principle-fix-root-causes`, `principle-prove-it-works`, `principle-laziness-protocol`, `principle-sequence-verifiable-units`); the retired `arena` reference re-pointed at `interrogate`; debugging trigger added
 
 ## shadcn/improve — MIT, Copyright (c) shadcn
@@ -43,7 +43,7 @@ Adapted here:
 
 Adapted here:
 - `skills/writing-for-agents/` — vendored substantially unmodified, including `SKILL-MECHANICS.md` (added 2026-10-19; the first vendoring linked to it but left it out); the `agents/openai.yaml` runner config was not vendored
-- `skills/grilling/` — vendored from `productivity/grilling`; `disable-model-invocation` set so the interview runs through `grill-with-docs`
+- `skills/grilling/` — vendored from `productivity/grilling`; `disable-model-invocation` set so the interview runs through `grill-with-docs`; the "yes accepts the recommendation" rule synced from upstream `95249b0` on 2026-10-20
 - `skills/domain-modeling/` — vendored substantially unmodified, including `CONTEXT-FORMAT.md` and `ADR-FORMAT.md`
 - `skills/codebase-design/` — vendored substantially unmodified, including `DEEPENING.md` and `DESIGN-IT-TWICE.md`; the `agents/openai.yaml` runner config was not vendored
 - `skills/improve/` — merged with shadcn/improve. From `engineering/improve-codebase-architecture`: the HTML report format (`references/html-report.md`, from `HTML-REPORT.md`), the churn-weighted scoping rule, the deep-module and deletion-test lens grafted onto the tech-debt audit category, and the optional `grilling` plus `domain-modeling` deep-dive. Adapted: the report generalized from architecture-only to all nine categories with a findings table and a separate direction section

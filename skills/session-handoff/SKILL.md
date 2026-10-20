@@ -22,11 +22,11 @@ Leave behind an honest, auditable trail of what happened, so any agent or human 
 ## Workflow
 
 1. Check for `decisions.tsv` in the project root (or `.audit/<task-slug>.tsv` when several efforts ran at once).
-2. Audit the log against what actually happened in the session:
-   - Every row maps to a real action. Cut invented or aspirational entries.
-   - Each row's evidence pointer resolves and shows what the row claims.
+2. Audit this session's rows against what actually happened. Rows written by other runs (before this session's `start` row, or after another run's) are not part of this audit:
+   - Check that every row maps to a real decision or action.
+   - Check that each row's evidence pointer resolves and shows what the row claims.
    - A fork, pivot, or abandoned approach that shaped the work but isn't logged is a gap. Add it.
-   - Drop padding. If nobody would audit a row, it doesn't earn its place.
+   - When a row is invented or wrong, add a row that supersedes it. Never edit or remove a row.
 3. Append one final row summarising the session's outcome. Use the helper:
    - Git Bash: `bash scripts/log.sh <logfile> <phase> <decision> <why> <evidence> <result>`
    - PowerShell: `pwsh scripts/log.ps1 <logfile> <phase> <decision> <why> <evidence> <result>`
