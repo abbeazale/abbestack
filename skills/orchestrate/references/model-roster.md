@@ -26,7 +26,7 @@ T3 Code rules that change how a brief is written:
 - A child gets only the `task` text, none of this conversation. The brief carries everything.
 - `runtimeMode` is not a read-only switch. For a read-only role, write "read-only: do not edit files" into the task itself.
 - `isolation: "worktree"` checks out the parent's last local commit. Commit first; uncommitted edits do not travel.
-- Use `mode: "async"` and launch the whole fan-out in one message. Each child wakes this thread when it finishes, so end the turn instead of polling.
+- Use `mode: "async"` and launch each [resource-limited batch](../SKILL.md#share-the-machine) together. Each child wakes this thread when it finishes.
 - Give each spawn its own `clientRequestId`, and reuse it only when you retry that same spawn.
 
 ## Roles

@@ -25,7 +25,7 @@ If the `t3-code` MCP server is present, dispatch every unit with `delegate_task`
 - `role: "implementation"`, `mode: "async"`, and a distinct `clientRequestId` per unit.
 - `task`: the full brief from step 3. The child sees nothing else.
 
-Launch every unit in one message, then end the turn. Each child wakes this thread when it finishes. Keep each returned `taskId` for `task_status` and `task_cancel`. T3 owns these worktrees, so step 2 and the cleanup in step 6 do not apply; find each child's checkout with `t3_worktree_list` before you review its diff.
+Launch the units in the current batch together. Use the resource limits in step 1 to size the batch. Each child wakes this thread when it finishes. Keep each returned `taskId` and follow the tool’s next step. T3 owns these worktrees, so step 2 and the cleanup in step 6 do not apply; find each child's checkout with `t3_worktree_list` before you review its diff.
 
 ### Route 2: the CLIs
 
@@ -51,6 +51,13 @@ Do the thinking before spawning anything. State, in your own words:
 If the work has no spec and is more than a couple of units, run `to-spec` first. A delegate given a vague brief returns confident, plausible, wrong code, and you will spend longer reviewing it than writing it.
 
 Open a todolist with one entry per unit. Delegated runs lose steps silently.
+
+#### Share the machine
+
+- Let independent reads run in parallel. If several delegates need a large build, test suite or benchmark on one host, put the same resource instructions in every brief. Include the parent’s verification runs.
+- Use the project’s shared check runner when it has one. Otherwise, on Linux with a systemd user session and util-linux, pass the absolute path to [heavy-check.sh](../../scripts/heavy-check.sh) to each delegate. Run it from the checkout, for example `/path/to/heavy-check.sh npm run build`. It runs one foreground command per user at a time. It waits up to five minutes for the lock and caps each command tree at 4 GiB of RAM and 512 MiB of swap.
+- If those limits do not fit or the runner is unavailable, schedule heavy commands one at a time in separate batches. Keep long-lived servers outside the lock. Take the shared machine lock before any project data lock. Release both before waiting on another agent.
+- If a check runs out of memory, reduce its worker count or split its inputs before retrying. If a provider reports a quota limit, keep completed work and pause new calls on that account until reset. Continue independent work on available accounts within the user’s model choices.
 
 ### 2. Give each delegate its own worktree
 
@@ -78,7 +85,7 @@ Say what "done" looks like concretely. "Make the tests pass" invites deleting th
 
 ### 4. Dispatch
 
-On Route 1, this is the `delegate_task` fan-out above. On Route 2, run the units in parallel, in the background, one message. Capture each unit's stdout to its own file so the transcript survives:
+On Route 1, use the T3 Code batch above. On Route 2, run the units in each batch in the background. Save each unit’s output in its own file.
 
 ```
 (cd ../wt-one && claude -p "$(cat ../brief-1.md)" --model claude-opus-5-5 --effort high --permission-mode acceptEdits) > out-1.log 2>&1
